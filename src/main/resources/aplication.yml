@@ -1,19 +1,69 @@
 server:
-port: 8080
+  port: 8080
+
 spring:
-datasource:
-url: ${SPRING_DATASOURCE_URL}
-username: ${SPRING_DATASOURCE_USERNAME}
-password: ${SPRING_DATASOURCE_PASSWORD}
-jpa:
-hibernate:
-ddl-auto: validate # valida contra o schema criado via Flyway
-open-in-view: false
-flyway:
-enabled: true
-locations: classpath:db/migration
-baseline-on-migrate: false
-validate-on-migrate: true
+  application:
+    name: user-api
+
 logging:
-level:
-org.flywaydb: INFO
+  level:
+    org.flywaydb: INFO
+
+# ---- perfil DOCKER (MySQL) ----
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+
+# ---- perfil DEV (H2 em memória) ----
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    url: jdbc:h2:mem:users;DB_CLOSE_DELAY=-1;MODE=MySQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
