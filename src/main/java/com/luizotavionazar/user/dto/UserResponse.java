@@ -12,6 +12,4 @@ public record UserResponse(
     Instant createdAt,
     Instant updatedAt,
     Set<String> roles
-) {
-    
-}
+) {}
